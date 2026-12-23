@@ -9,6 +9,16 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
-      - run: gradle assembleDebug
+      - name: Build APK
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          file=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$file" ]; then
+            echo "settings.gradle not found. Files in repo:"
+            find . -type f -not -path './.git/*'
+            exit 1
+          fi
+          cd "$(dirname "$file")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: EdgeTest, path: app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: EdgeTest, path: '**/app-debug.apk' }
