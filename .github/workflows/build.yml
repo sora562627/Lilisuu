@@ -11,26 +11,10 @@ jobs:
         with: { gradle-version: '8.9' }
       - name: Build APK
         run: |
-          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
-          file=$(find . -name settings.gradle | head -n 1)
-          [ -n "$file" ] || { echo "settings.gradle not found"; exit 1; }
-          cd "$(dirname "$file")"
-          cat > settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
-                  gradlePluginPortal()
-              }
-          }
-          dependencyResolutionManagement {
-              repositories {
-                  google()
-                  maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
-              }
-          }
-          include ':app'
-          EOF
+          unzip -o Lilisuu.zip
+          cd Lilisuu
+          sed -i "s|mavenCentral()|maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }|g" settings.gradle
           gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Lilisuu.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: EdgeTest, path: '**/app-debug.apk' }
+        with: { name: Lilisuu, path: Lilisuu.apk }
